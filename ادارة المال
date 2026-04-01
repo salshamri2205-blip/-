@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>محفظتي الذكية | إدارة مخصصة</title>
+    <style>
+        :root { --main-color: #00ffcc; --bg-dark: #121212; --card-bg: #1e1e1e; }
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: var(--bg-dark); color: white; margin: 0; padding: 20px; }
+        
+        .container { max-width: 900px; margin: auto; }
+        header { text-align: center; padding: 30px 0; border-bottom: 1px solid #333; margin-bottom: 30px; }
+        
+        /* قسم إضافة محفظة جديدة */
+        .add-wallet-sec { background: var(--card-bg); padding: 20px; border-radius: 15px; margin-bottom: 30px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        input { padding: 12px; border-radius: 8px; border: 1px solid #444; background: #222; color: white; width: 200px; }
+        button.add-btn { background: var(--main-color); color: black; border: none; padding: 12px 25px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+
+        /* شبكة المحافظ */
+        .wallets-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 20px; }
+        
+        .wallet-card {
+            background: var(--card-bg);
+            border: 2px solid #333;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+        .wallet-card:hover { border-color: var(--main-color); transform: translateY(-5px); }
+        
+        .wallet-icon { font-size: 45px; margin-bottom: 10px; display: block; }
+        .wallet-name { font-size: 1.1rem; font-weight: bold; margin-bottom: 10px; display: block; }
+        .balance { font-family: monospace; font-size: 1.3rem; color: var(--main-color); }
+        
+        .delete-btn { position: absolute; top: 10px; left: 10px; background: none; border: none; color: #ff4444; cursor: pointer; font-size: 18px; }
+        
+        .total-info { margin-top: 40px; font-size: 1.2rem; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>نظام إدارة المحافظ التلقائي 💰</h1>
+        <p>قم بتسمية محافظك وإدارتها بضغطة زر</p>
+    </header>
+
+    <div class="add-wallet-sec">
+        <input type="text" id="walletName" placeholder="اسم المحفظة (مثلاً: سكن)">
+        <input type="text" id="walletEmoji" placeholder="أيقونة (مثلاً: 🏠)">
+        <button class="add-btn" onclick="addNewWallet()">إضافة محفظة مخصصة</button>
+    </div>
+
+    <div class="wallets-grid" id="walletsGrid">
+        </div>
+
+    <div class="total-info">
+        حالة البطاقة: <span style="color:var(--main-color)">متصلة ✅</span> | 
+        الإجمالي الموزع: <span id="totalDistributed">0</span>$
+    </div>
+</div>
+
+<script>
+    let total = 0;
+
+    // وظيفة إضافة محفظة جديدة
+    function addNewWallet() {
+        const name = document.getElementById('walletName').value;
+        const emoji = document.getElementById('walletEmoji').value || '💰';
+        const grid = document.getElementById('walletsGrid');
+
+        if(name === "") { alert("يرجى إدخال اسم للمحفظة"); return; }
+
+        const walletId = 'wallet_' + Date.now();
+        
+        const card = document.createElement('div');
+        card.className = 'wallet-card';
+        card.id = walletId;
+        card.onclick = function() { deposit(walletId); };
+        
+        card.innerHTML = `
+            <button class="delete-btn" onclick="event.stopPropagation(); deleteWallet('${walletId}')">×</button>
+            <span class="wallet-icon">${emoji}</span>
+            <span class="wallet-name">${name}</span>
+            <span class="balance" id="amt_${walletId}">0.00</span>$
+        `;
+
+        grid.appendChild(card);
+        document.getElementById('walletName').value = "";
+    }
+
+    // وظيفة الإيداع في المحفظة بلمسة واحدة
+    function deposit(id) {
+        const amtEl = document.getElementById('amt_' + id);
+        let currentAmt = parseFloat(amtEl.innerText);
+        currentAmt += 10.00; // يمكنك تغيير هذا المبلغ حسب رغبتك
+        amtEl.innerText = currentAmt.toFixed(2);
+        
+        total += 10.00;
+        document.getElementById('totalDistributed').innerText = total.toFixed(2);
+    }
+
+    // وظيفة حذف المحفظة
+    function deleteWallet(id) {
+        const wallet = document.getElementById(id);
+        wallet.remove();
+    }
+
+    // إضافة محافظ افتراضية عند التشغيل
+    window.onload = function() {
+        document.getElementById('walletName').value = "الادخار";
+        document.getElementById('walletEmoji').value = "🎯";
+        addNewWallet();
+    };
+</script>
+
+</body>
+</html>
